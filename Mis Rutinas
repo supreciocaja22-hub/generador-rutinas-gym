@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Generador de Rutinas - Gym</title>
+  <style>
+    :root{--bg:#0b0b0b;--fg:#f5f5f5;--accent:#1db954}
+    [data-theme="light"]{--bg:#ffffff;--fg:#111111}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--fg)}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.06)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,var(--fg),rgba(255,255,255,0.1));display:flex;align-items:center;justify-content:center;color:var(--bg);font-weight:700}
+    nav a{color:var(--fg);margin-left:14px;text-decoration:none}
+    main{display:grid;grid-template-columns:320px 1fr;gap:18px;padding:22px}
+    aside{background:rgba(255,255,255,0.02);padding:16px;border-radius:10px}
+    section.card{background:rgba(255,255,255,0.02);padding:18px;border-radius:10px;margin-bottom:14px}
+    label{display:block;font-size:14px;margin-bottom:6px}
+    input[type="text"],select,input[type="number"]{width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--fg)}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;border:none;cursor:pointer}
+    .muted{opacity:0.8;font-size:13px}
+    .ex-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .ex-card{background:rgba(255,255,255,0.02);padding:10px;border-radius:10px}
+    .ex-card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+    .video-embed{width:100%;height:200px;border:0;border-radius:8px}
+    footer{padding:12px 22px;text-align:center;color:var(--fg);opacity:0.7}
+    .toggle{padding:6px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,0.06);cursor:pointer;color:var(--fg)}
+    @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}aside{order:2}}
+  </style>
+</head>
+<body data-theme="dark">
+  <header>
+    <div class="brand">
+      <div class="logo">GR</div>
+      <div>
+        <div style="font-weight:700">Generador de Rutinas</div>
+        <div class="muted" style="font-size:13px">Personaliza tu plan — Gym o Casa</div>
+      </div>
+    </div>
+    <div>
+      <button class="toggle" id="themeBtn">Tema claro</button>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="card">
+        <h3>Perfil</h3>
+        <label>Nombre</label>
+        <input id="name" type="text" placeholder="Tu nombre">
+        <label>Edad</label>
+        <input id="age" type="number" min="12" max="99" placeholder="25">
+        <label>Objetivo</label>
+        <select id="goal">
+          <option value="perder">Bajar de peso</option>
+          <option value="tonificar">Tonificar</option>
+          <option value="ganar">Aumentar masa</option>
+          <option value="condicion">Mejorar condición</option>
+        </select>
+        <label>Nivel</label>
+        <select id="level">
+          <option value="principiante">Principiante</option>
+          <option value="intermedio">Intermedio</option>
+          <option value="avanzado">Avanzado</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h3>Entrenamiento</h3>
+        <label>Ubicación</label>
+        <select id="place">
+          <option value="gym">Gimnasio</option>
+          <option value="casa">Casa</option>
+        </select>
+        <label>Implementos (marca los que tengas)</label>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">
+          <label><input type="checkbox" value="mancuernas" class="equip"> Mancuernas</label>
+          <label><input type="checkbox" value="banda" class="equip"> Bandas</label>
+          <label><input type="checkbox" value="barra" class="equip"> Barra</label>
+          <label><input type="checkbox" value="silla" class="equip"> Silla/banqueta</label>
+        </div>
+
+        <label style="margin-top:10px">Duración por sesión (min)</label>
+        <select id="duration">
+          <option value="20">20 minutos</option>
+          <option value="30" selected>30 minutos</option>
+          <option value="45">45 minutos</option>
+          <option value="60">60 minutos</option>
+        </select>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" id="generate">Generar rutina</button>
+          <button class="btn" id="saveProfile" style="background:#444">Guardar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Plantilla de secciones</h4>
+        <div class="muted">Inicio • Crear Rutina • Guía de ejercicios</div>
+      </div>
+
+    </aside>
+
+    <section>
+      <div class="card" id="inicio">
+        <h2>Inicio</h2>
+        <p class="muted">Aquí verás tus datos y objetivo. Puedes guardar tu perfil para cargarlo después.</p>
+        <div id="profilePreview" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" id="crear">
+        <h2>Crear rutina</h2>
+        <p class="muted">Selecciona opciones a la izquierda y pulsa <strong>Generar rutina</strong>.</p>
+        <div id="routineResult" style="margin-top:12px"></div>
+      </div>
+
+      <div class="card" id="guia">
+        <h2>Guía de ejercicios</h2>
+        <p class="muted">En esta sección encontrarás instrucciones, repeticiones y videos de ejemplo.</p>
+        <div id="exerciseGuide" style="margin-top:12px" class="ex-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Hecho con ❤ — Plantilla gratuita. Para publicar en la web puedes usar GitHub Pages (gratis para sitios estáticos).
+  </footer>
+
+  <script>
+    // Datos de ejercicios (ejemplos). Cada ejercicio tiene: name, muscles, equipment (array), place (gym/casa/both), image, video
+    const EXERCISES = [
+      {name:'Sentadilla con barra',muscle:'Piernas',equipment:['barra'],place:'gym',image:'https://images.unsplash.com/photo-1596345560521-0e5482a7d6d9?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=aclHkVaku9U'},
+      {name:'Sentadilla con peso corporal',muscle:'Piernas',equipment:[],place:'casa',image:'https://images.unsplash.com/photo-1558611848-73f7eb4001d0?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=QKKZ9AGYTi4'},
+      {name:'Press de banca',muscle:'Pecho',equipment:['barra'],place:'gym',image:'https://images.unsplash.com/photo-1583454110551-21f6a3d9a0c6?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=rT7DgCr-3pg'},
+      {name:'Flexiones',muscle:'Pecho',equipment:[],place:'casa',image:'https://images.unsplash.com/photo-1599058917213-1b17b6f3f5a6?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=IODxDxX7oi4'},
+      {name:'Remo con mancuerna',muscle:'Espalda',equipment:['mancuernas'],place:'both',image:'https://images.unsplash.com/photo-1594737625785-5f8b6b8a4b5d?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=IY4S0m1hPZk'},
+      {name:'Peso muerto',muscle:'Espalda baja',equipment:['barra'],place:'gym',image:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=op9kVnSso6Q'},
+      {name:'Curl de bíceps con mancuerna',muscle:'Bíceps',equipment:['mancuernas'],place:'both',image:'https://images.unsplash.com/photo-1584467735877-75f4a4d0c6f1?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=ykJmrZ5v0Oo'},
+      {name:'Fondos en silla',muscle:'Tríceps',equipment:['silla'],place:'casa',image:'https://images.unsplash.com/photo-1589571894960-20bbe2828d34?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=6kALZikXxLc'},
+      {name:'Plancha',muscle:'Core',equipment:[],place:'both',image:'https://images.unsplash.com/photo-1605296867304-46d5465a13f1?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=pSHjTRCQxIw'},
+      {name:'Zancadas',muscle:'Piernas',equipment:[],place:'both',image:'https://images.unsplash.com/photo-1526403224745-6e7a0a9b3b4b?auto=format&fit=crop&w=800&q=60',video:'https://www.youtube.com/watch?v=QOVaHwm-Q6U'}
+    ];
+
+    // Utilities
+    const $ = id => document.getElementById(id);
+    const qs = sel => document.querySelectorAll(sel);
+
+    // Theme toggle
+    const themeBtn = $('themeBtn');
+    themeBtn.addEventListener('click',()=>{
+      const body = document.body;
+      const current = body.getAttribute('data-theme');
+      if(current==='dark'){body.setAttribute('data-theme','light');themeBtn.textContent='Tema oscuro'}else{body.setAttribute('data-theme','dark');themeBtn.textContent='Tema claro'}
+    });
+
+    // Save/load profile
+    $('saveProfile').addEventListener('click',()=>{
+      const profile = {name:$('name').value,age:$('age').value,goal:$('goal').value,level:$('level').value};
+      localStorage.setItem('gr_profile',JSON.stringify(profile));
+      alert('Perfil guardado localmente.');
+      renderProfile();
+    });
+
+    function renderProfile(){
+      const saved = localStorage.getItem('gr_profile');
+      const target = $('profilePreview');
+      if(!saved){target.innerHTML='<div class="muted">Ningún perfil guardado.</div>';return}
+      const p = JSON.parse(saved);
+      target.innerHTML = `<strong>${p.name||'--'}</strong> • ${p.age||'--'} años<br><em>Objetivo:</em> ${p.goal} • <em>Nivel:</em> ${p.level}`;
+      // fill form
+      if(p.name) $('name').value = p.name;
+      if(p.age) $('age').value = p.age;
+      if(p.goal) $('goal').value = p.goal;
+      if(p.level) $('level').value = p.level;
+    }
+
+    // Generate routine logic
+    $('generate').addEventListener('click',()=>{
+      const goal = $('goal').value;
+      const level = $('level').value;
+      const place = $('place').value;
+      const duration = parseInt($('duration').value,10);
+      const equips = Array.from(qs('.equip')).filter(i=>i.checked).map(i=>i.value);
+
+      const routine = generateRoutine({goal,level,place,duration,eq:equips});
+      renderRoutine(routine,duration);
+      renderExerciseGuide(routine);
+    });
+
+    function generateRoutine({goal,level,place,duration,eq}){
+      // Simple heuristic: number of exercises depends on duration and level
+      let baseCount = Math.max(3,Math.round(duration/10));
+      if(level==='avanzado') baseCount +=1; if(level==='principiante') baseCount = Math.max(3,baseCount-1);
+
+      // Filter exercises that fit place/equipment
+      const candidates = EXERCISES.filter(e=> (e.place===place || e.place==='both') && (e.equipment.length===0 || e.equipment.every(r=> eq.includes(r) || e.equipment.includes(r)==false)) );
+
+      // Scoring by goal: prefer strength exercises for 'ganar', compound for 'perder', mix for 'tonificar'
+      function score(e){
+        let s=0;
+        if(goal==='ganar' && (e.equipment.includes('barra')||e.equipment.includes('mancuernas'))) s+=2;
+        if(goal==='perder' && (e.muscle==='Piernas' || e.muscle==='Core')) s+=1;
+        if(goal==='tonificar') s+=1;
+        return s + Math.random();
+      }
+
+      const sorted = candidates.sort((a,b)=>score(b)-score(a));
+      return sorted.slice(0,Math.min(baseCount,sorted.length));
+    }
+
+    function renderRoutine(list,duration){
+      const container = $('routineResult');
+      if(!list.length){container.innerHTML='<div class="muted">No se encontraron ejercicios para las opciones seleccionadas. Prueba marcar más implementos o elegir gimnasio/casa diferente.</div>';return}
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center"><div><strong>Rutina — ${list.length} ejercicios</strong><div class="muted">Duración estimada: ${duration} minutos</div></div><div><button class="btn" onclick="downloadRoutine()">Descargar (JSON)</button></div></div><hr>`;
+      html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px">';
+      list.forEach((e,idx)=>{
+        html += `<div class="ex-card"><img src="${e.image}" alt="${e.name}"><h4 style="margin:8px 0 4px">${idx+1}. ${e.name}</h4><div class="muted">${e.muscle} • ${e.place}</div><div style="margin-top:8px">Reps/Recomendación: <em>${recommendation(e)}</em></div><div style="margin-top:8px"><a href="${e.video}" target="_blank" class="muted">Ver video</a></div></div>`
+      });
+      html += '</div>';
+      container.innerHTML = html;
+      // store last routine
+      localStorage.setItem('gr_lastRoutine',JSON.stringify({date:new Date().toISOString(),items:list}));
+    }
+
+    function recommendation(e){
+      // Simple recommendations
+      if(e.name.toLowerCase().includes('plancha')) return '3 x 30-60s';
+      if(e.equipment.includes('mancuernas')) return '3 x 8-12 rep';
+      if(e.equipment.includes('barra')) return '4 x 6-8 rep (fuerza)';
+      return '3 x 10-15 rep';
+    }
+
+    // Render exercise guide (more detallado)
+    function renderExerciseGuide(list){
+      const guide = $('exerciseGuide');
+      guide.innerHTML = '';
+      // Show the whole catalog but highlight selected
+      EXERCISES.forEach(e =>{
+        const selected = list.some(s=>s.name===e.name);
+        const card = document.createElement('div'); card.className='ex-card';
+        card.style.border = selected? '2px solid var(--accent)':'none';
+        card.innerHTML = `<img src="${e.image}" alt="${e.name}"><h4 style="margin:8px 0 4px">${e.name}</h4><div class="muted">${e.muscle} • ${e.place} • ${e.equipment.join(', ')||'sin equipo'}</div><div style="margin-top:8px">Repeticiones: <strong>${recommendation(e)}</strong></div><div style="margin-top:8px"><iframe class="video-embed" src="https://www.youtube.com/embed/${extractYoutubeId(e.video)}" allowfullscreen></iframe></div>`;
+        guide.appendChild(card);
+      });
+    }
+
+    function extractYoutubeId(url){
+      // naive extractor
+      const m = url.match(/v=([a-zA-Z0-9_-]{6,})/) || url.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+      return m?m[1]:'dQw4w9WgXcQ';
+    }
+
+    // Download routine JSON
+    window.downloadRoutine = function(){
+      const data = localStorage.getItem('gr_lastRoutine');
+      if(!data){alert('No hay rutina generada.');return}
+      const blob = new Blob([data],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href=url; a.download='rutina.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+
+    // On load
+    renderProfile();
+    // show full guide initially
+    renderExerciseGuide([]);
+  </script>
+</body>
+</html>
